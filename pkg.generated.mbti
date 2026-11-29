@@ -250,6 +250,7 @@ pub fn ReplaySession::new(State) -> Self raise StitchError
 pub fn ReplaySession::record_count(Self) -> Int64
 pub fn ReplaySession::restore(@json.Json) -> Self raise StitchError
 pub fn ReplaySession::state(Self) -> State
+pub fn ReplaySession::verify_record(Self, String, @json.Json) -> Self raise StitchError
 
 #derive(Eq)
 pub(all) struct Sample {

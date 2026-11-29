@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Audit source NDJSON against receipts with bounded paired file readers and
+  recomputed complete output/checkpoint comparisons, including continuations;
+  `stream-audit` rejects missing/extra records and emits success only after EOF.
+
 - Compare logical checkpoint records with deterministic added/removed/changed
   reports, exact numeric snapshots, nested field paths and explicit budgets;
   `compare-state` supports read-only recovery investigations.

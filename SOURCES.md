@@ -1,5 +1,10 @@
 # Sources and licenses
 
+* Checkpoint differences and paired replay audits are authored here under
+  Apache-2.0. Audit unit data extends this project's synthetic all-kind fixture;
+  file checks reuse the already credited OTLP session adaptation. No upstream
+  diff/audit implementation or test code is copied.
+
 * Adjacent OTLP compaction and pending-gap reports are authored here under
   Apache-2.0 and use the existing strict OTLP profile. Their synthetic unit cases
   are project-authored. File checks reuse the credited session adaptation and

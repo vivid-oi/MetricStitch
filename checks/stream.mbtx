@@ -26,6 +26,10 @@ async fn main {
   if records.length()!=2 { fail("stream record count") }
   guard records[1] is {"ordinal":String("2"),"session":{"records":String("2"),..},"request":request,..} else { fail("stream receipt shape") }
   if !request.stringify().contains("\"asDouble\":7.5") { fail("stream cumulative value") }
+  let audit=@shell.Cmd(moon,prefix+["stream-audit",input,output]).output()
+  audit.check()
+  guard @json.parse(audit.stdout()) is {"verified":String("2"),"previousOrdinal":String("0"),"lastOrdinal":String("2"),..} else {fail("paired stream audit")}
+  if @fs.read_file(output[:]).text()!=original {fail("audit changed receipts")}
   @shell.Cmd(moon,prefix+["stream-export",output,exported]).run()
   let protocol=dir+"/protocol.json"
   for line in @fs.read_file(exported[:]).text().split("\n") {
@@ -39,6 +43,34 @@ async fn main {
   @fs.write_file(input[:],second.stringify())
   @shell.Cmd(moon,prefix+["stream-to",input,continued,prior]).run()
   if @json.parse(@fs.read_file(continued[:]).text())!=records[1] { fail("continuation differs from full replay") }
+  let continued_audit=@shell.Cmd(moon,prefix+["stream-audit",input,continued,prior]).output()
+  continued_audit.check()
+  guard @json.parse(continued_audit.stdout()) is {"verified":String("1"),"previousOrdinal":String("1"),"lastOrdinal":String("2"),..} else {fail("continuation audit")}
+  let wrong_seed=@shell.Cmd(moon,prefix+["stream-audit",input,continued]).output()
+  if wrong_seed.exit_code()!=2 || !wrong_seed.stdout().is_empty() {fail("audit accepted wrong starting session")}
+  let audit_source=dir+"/audit-source.ndjson"
+  let audit_receipts=dir+"/audit-receipts.ndjson"
+  @fs.write_file(audit_source[:],first.stringify()+"\n"+second.stringify())
+  let changed=@json.parse(records[1].stringify())
+  guard changed is Object(changed_record) else {fail("record")}
+  changed_record["duplicates"]=Json(1)
+  for bad in [records[0].stringify(), original+records[1].stringify()+"\n",
+    records[0].stringify()+"\n"+changed.stringify(),
+    records[1].stringify()+"\n"+records[0].stringify(),
+    records[0].stringify()+"\n{",records[0].stringify()+"\n\n"] {
+    @fs.write_file(audit_receipts[:],bad)
+    let refused=@shell.Cmd(moon,prefix+["stream-audit",audit_source,audit_receipts]).output()
+    if refused.exit_code()!=2 || !refused.stdout().is_empty() {fail("mismatched receipts passed audit")}
+  }
+  @fs.write_file(audit_receipts[:],original)
+  @fs.write_file(audit_source[:],b"\xff\n")
+  let bad_source=@shell.Cmd(moon,prefix+["stream-audit",audit_source,audit_receipts]).output()
+  if bad_source.exit_code()!=2 || !bad_source.stdout().is_empty() {fail("invalid UTF-8 source passed audit")}
+  @fs.write_file(audit_source[:],"")
+  @fs.write_file(audit_receipts[:],"")
+  let empty_audit=@shell.Cmd(moon,prefix+["stream-audit",audit_source,audit_receipts]).output()
+  empty_audit.check()
+  guard @json.parse(empty_audit.stdout()) is {"verified":String("0"),"lastOrdinal":String("0"),..} else {fail("empty audit")}
   let overwrite=@shell.Cmd(moon,prefix+["stream-to",input,output,prior]).output()
   if overwrite.exit_code()!=2 || @fs.read_file(output[:]).text()!=original {fail("existing stream overwritten")}
   let rejected=dir+"/rejected.ndjson"
@@ -71,6 +103,9 @@ async fn main {
   while reader.read_until("\n") is Some(line) {last=line}
   reader.close()
   guard @json.parse(last) is {"ordinal":String("81"),..} else {fail("large stream ordinal")}
+  let large_audit=@shell.Cmd(moon,prefix+["stream-audit",input,large]).output()
+  large_audit.check()
+  guard @json.parse(large_audit.stdout()) is {"verified":String("81"),"lastOrdinal":String("81"),..} else {fail("large audit")}
   for name in @fs.readdir(dir[:]) {if name.has_suffix(".pending") {fail("temporary stream leaked")}}
-  println("NDJSON replay/export passed: CRLF, continuation, rollback, strict UTF-8, no overwrite and input/output >4 MB ("+target+")")
+  println("NDJSON replay/export/audit passed: CRLF, continuation, paired recomputation, missing/extra/changed records, rollback, strict UTF-8, no overwrite and input/output >4 MB ("+target+")")
 }

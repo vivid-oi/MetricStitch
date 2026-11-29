@@ -17,6 +17,10 @@ writes standard OTLP requests only. It accepts any positive first ordinal so a
 continuation file can be exported. Existing export/inspect commands also accept
 an individual replay record saved as a regular JSON file.
 
+To establish correspondence to an original recording, run the optional
+[paired replay audit](replay-audit.md) before export. Ordinals alone do not prove
+that correspondence.
+
 ## Framing and correctness
 
 `NdjsonDecoder` is a portable immutable incremental UTF-8 framer. Feed chunks of

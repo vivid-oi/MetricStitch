@@ -51,6 +51,8 @@ Windows 使用系统 `tar`。完整类型和方法见 [公开接口](pkg.generat
 | NDJSON 流式回放、接续与原子文件导出 | 单行 4 MB；接续由调用方提供剩余记录 |
 | 完整缺口诊断及原始 OTLP 指标上下文 | 不推测未知序列缺失的起点 |
 | 相邻相同元数据分组合并 | 不聚合点值、不重排、不删除空容器 |
+| 检查点逐序列、逐字段差异报告 | 明确预算，不作为血缘证明或状态补丁 |
+| 原始 NDJSON 与回执成对核验 | 需要可信源文件与续接种子，不认证送达 |
 
 核心支持 Wasm、Wasm-GC、JavaScript、Native；异步 CLI 支持 Wasm、Native。
 CI 在 Linux、macOS、Windows 实际运行原生测试、示例和回放。
@@ -63,6 +65,7 @@ CI 在 Linux、macOS、Windows 实际运行原生测试、示例和回放。
 - [现有 OTLP 文件的乱序工作流](docs/otlp-reordering.md)：保留元数据、保存回执、恢复与导出。
 - [缺口定位与补采](docs/pending-diagnostics.md)、[流式回放](docs/streaming.md)、[OTLP 分组压缩](docs/compaction.md)。
 - [精确粗化](docs/coarsening.md)、[归档合并](docs/state-handoff.md)：完整 API、示例与拒绝条件。
+- [检查点比较](docs/state-diff.md)、[成对回放核验](docs/replay-audit.md)：定位恢复差异与错误回执。
 - [规模与基准方法](docs/performance.md)：记录实测条件和剩余复制成本。
 - [兼容性与发布步骤](docs/release.md)：接口、检查点与打包验证范围。
 

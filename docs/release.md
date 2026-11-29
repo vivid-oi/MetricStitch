@@ -5,6 +5,10 @@ not a claim of Mooncakes publication, an attached GitHub release or a version ta
 
 ## Contracts
 
+- The unreleased source adds logical checkpoint diffs and paired replay audits.
+  These are opt-in APIs/commands; checkpoint/session formats, strict conversion
+  and the existing ordinal-only `stream-export` behavior remain unchanged.
+
 - Public signatures are generated in `pkg.generated.mbti`. 0.2.0 adds APIs;
   `State::apply*`, `process_otlp`, `validate_otlp`, `Diagnostic` and
   `StitchError::Invalid(String)` retain their existing signatures and behavior.

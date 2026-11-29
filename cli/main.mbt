@@ -20,6 +20,20 @@ async fn read_json(path : String) -> Json {
 ///|
 async fn execute() -> Unit {
   let args = @env.args()
+  if args.length() > 1 && args[1] == "stream-audit" {
+    if args.length() != 4 && args.length() != 5 {
+      fail(
+        "usage: stream-audit SOURCE.ndjson RECEIPTS.ndjson [PREVIOUS_RECORD.json]",
+      )
+    }
+    let initial = if args.length() == 5 {
+      @metricstitch.decode_replay_record(read_json(args[4])).session
+    } else {
+      @metricstitch.ReplaySession::new(@metricstitch.State::new())
+    }
+    audit_stream(args[2], args[3], initial)
+    return
+  }
   if args.length() > 1 && args[1] == "compare-state" {
     if args.length() != 4 {
       fail("usage: compare-state BEFORE_CHECKPOINT.json AFTER_CHECKPOINT.json")

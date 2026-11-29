@@ -27,7 +27,7 @@ async fn main {
       fail("development artifact leaked into archive: " + file)
     }
   }
-  for required in ["LICENSE", "SOURCES.md", "README.md", "README.zh-CN.md", "moon.mod", "moon.pkg", "pkg.generated.mbti", "reorder.mbt", "otlp_compact.mbt", "replay_session.mbt", "pending_report.mbt", "docs/compaction.md", "docs/streaming.md", "examples/UPSTREAM-LICENSE"] {
+  for required in ["LICENSE", "SOURCES.md", "README.md", "README.zh-CN.md", "moon.mod", "moon.pkg", "pkg.generated.mbti", "reorder.mbt", "otlp_compact.mbt", "replay_session.mbt", "replay_audit.mbt", "state_diff.mbt", "pending_report.mbt", "docs/compaction.md", "docs/streaming.md", "docs/replay-audit.md", "docs/state-diff.md", "examples/UPSTREAM-LICENSE"] {
     if !files.contains(required) { fail("missing archive file: " + required) }
   }
   let dir = @fs.tmpdir(prefix="metricstitch-package-")

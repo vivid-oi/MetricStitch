@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Compare logical checkpoint records with deterministic added/removed/changed
+  reports, exact numeric snapshots, nested field paths and explicit budgets;
+  `compare-state` supports read-only recovery investigations.
+
 ## 0.4.0 — source release candidate, 2026-11-29
 
 - Compact adjacent identical cumulative OTLP headers without changing values,

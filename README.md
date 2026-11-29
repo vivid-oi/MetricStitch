@@ -204,6 +204,9 @@ retries, restored state and a failed final request that publishes no receipt.
 
 ## State lifecycle
 
+[Checkpoint differences](docs/state-diff.md) expose sorted added/removed/changed
+records and nested paths for recovery investigations without modifying state.
+
 `State::summary()` reports capacity, kind counts and oldest/newest last-point end
 times as exact decimal strings. `State::partition_before(cutoff)` explicitly
 partitions state at last.end < cutoff. Its `retained` and `archived` states keep

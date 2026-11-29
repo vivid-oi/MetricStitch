@@ -68,6 +68,18 @@ async fn main {
   @shell.Cmd(moon,prefix + ["replay-to",sequence_input,sequence_output]).run()
   guard @json.parse(@fs.read_file(sequence_output[:]).text()) is {"checkpoint":sequence_state,"duplicates":Number(1.0,..),..} && @json.parse(second.stdout()) is {"checkpoint":second_state,..} else { fail("sequence receipt") }
   if sequence_state != second_state { fail("sequence and sequential states differ") }
+  let second_checkpoint = dir + "/second-checkpoint.json"
+  @fs.write_file(second_checkpoint[:],second_state.stringify())
+  let diff = @shell.Cmd(moon,prefix + ["compare-state",checkpoint,second_checkpoint]).output()
+  diff.check()
+  guard @json.parse(diff.stdout()) is {"unchanged":Number(0.0,..),"changes":[{"kind":String("changed"),"after":{"total":String("12"),..},"paths":Array(paths),..}],..} && paths.contains(Json("/total")) else { fail("checkpoint comparison did not locate exact total") }
+  let same = @shell.Cmd(moon,prefix + ["compare-state",checkpoint,checkpoint]).output()
+  same.check()
+  guard @json.parse(same.stdout()) is {"unchanged":Number(1.0,..),"changes":[],..} else { fail("identical checkpoint differs") }
+  @fs.write_file(input[:],"{}")
+  let bad_diff = @shell.Cmd(moon,prefix + ["compare-state",checkpoint,input]).output()
+  if bad_diff.exit_code()!=2 || !bad_diff.stdout().is_empty() || @fs.read_file(checkpoint[:]).text()!=saved.stringify() || @fs.read_file(second_checkpoint[:]).text()!=second_state.stringify() { fail("malformed comparison changed source files") }
+  @fs.write_file(input[:],second_request.stringify())
   let sequence_resume = dir + "/sequence-resume.json"
   @shell.Cmd(moon,prefix + ["replay-to",sequence_input,sequence_resume,receipt]).run()
   guard @json.parse(@fs.read_file(sequence_resume[:]).text()) is {"checkpoint":resumed_state,..} else { fail("sequence resume receipt") }

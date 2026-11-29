@@ -270,11 +270,38 @@ pub fn State::apply_exponentials(Self, Array[ExponentialSample]) -> ExponentialS
 pub fn State::apply_histograms(Self, Array[HistogramSample]) -> HistogramStep raise StitchError
 pub fn State::checkpoint(Self) -> @json.Json
 pub fn State::coarsen_histogram(Self, String, Array[Double]) -> Self raise StitchError
+pub fn State::diff(Self, Self, max_changes? : Int32, max_paths? : Int32) -> StateDiff raise StitchError
 pub fn State::merge_disjoint(Self, Self) -> Self raise StitchError
 pub fn State::new(max_series? : Int32) -> Self raise StitchError
 pub fn State::partition_before(Self, Int64) -> Partition raise StitchError
 pub fn State::restore(@json.Json) -> Self raise StitchError
 pub fn State::summary(Self) -> @json.Json
+
+pub(all) struct StateChange {
+  series : String
+  kind : StateChangeKind
+  paths : Array[String]
+  before : @json.Json?
+  after : @json.Json?
+}
+
+#derive(Eq)
+pub(all) enum StateChangeKind {
+  Added
+  Removed
+  Changed
+}
+pub fn StateChangeKind::code(Self) -> String
+pub fn StateChangeKind::equal(Self, Self) -> Bool
+pub fn StateChangeKind::not_equal(Self, Self) -> Bool
+
+pub(all) struct StateDiff {
+  before_capacity : Int32
+  after_capacity : Int32
+  unchanged : Int32
+  changes : Array[StateChange]
+}
+pub fn StateDiff::to_json(Self) -> @json.Json
 
 pub(all) struct Step {
   state : State

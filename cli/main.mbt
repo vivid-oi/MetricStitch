@@ -20,6 +20,19 @@ async fn read_json(path : String) -> Json {
 ///|
 async fn execute() -> Unit {
   let args = @env.args()
+  if args.length() > 1 && args[1] == "compare-state" {
+    if args.length() != 4 {
+      fail("usage: compare-state BEFORE_CHECKPOINT.json AFTER_CHECKPOINT.json")
+    }
+    let before = @metricstitch.State::restore(read_json(args[2]))
+    let after = @metricstitch.State::restore(read_json(args[3]))
+    let output = @utf8.encode(before.diff(after).to_json().stringify() + "\n")
+    if output.length() > 4000000 {
+      fail("state diff exceeds 4 MB")
+    }
+    @stdio.stdout.write(output)
+    return
+  }
   if args.length() > 1 && args[1] == "compact-to" {
     if args.length() != 4 {
       fail("usage: compact-to CUMULATIVE_OTLP.json OUTPUT.json")

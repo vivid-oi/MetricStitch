@@ -30,6 +30,8 @@ async fn main {
     fail("registry consumer did not resolve vivid-oi/metricstitch@0.4.0: " + tree.stdout())
   }
   println(tree.stdout())
+  // tree resolves metadata; check downloads and materializes dependency files.
+  @shell.Cmd(moon,["-C",dir,"check","--target","wasm","--deny-warn"]).run()
   let installed = dir+"/.mooncakes/vivid-oi/metricstitch/"
   for file in ["state_diff.mbt","replay_audit.mbt","pkg.generated.mbti"] {
     if @fs.read_file((installed+file)[:]).text() != @fs.read_file(file[:]).text() {

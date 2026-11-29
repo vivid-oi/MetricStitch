@@ -3,6 +3,19 @@
 Release version: **0.4.0**. Registry publication, GitHub releases and Git tags
 are separate operations; publishing a module does not create a GitHub release.
 
+## Publication evidence
+
+`vivid-oi/metricstitch@0.4.0` was published on 2026-11-30 (Asia/Taipei) from
+Git commit `d33c9ce392d89a27dc0b71f3746c851a09a98a39`. The registry manifest reports
+SHA-256 `5461a31bfec64324f2f56e2cdedd5a44d9759851d72cc25d79330bac1a288c4a`.
+The post-publication check downloaded that version into a standalone temporary
+module, matched `state_diff.mbt`, `replay_audit.mbt` and `pkg.generated.mbti`, and
+compiled and ran the public consumer on Wasm, Wasm-GC and JavaScript. This is
+registry installation evidence; it does not assert a byte-identical comparison
+of every archive entry. The repository verification script materializes the
+dependency with `moon check` before inspecting those files; `moon tree` alone
+resolves metadata without downloading the dependency source.
+
 ## Contracts
 
 - This release adds logical checkpoint diffs and paired replay audits.

@@ -1,11 +1,11 @@
-# Compatibility and release preparation
+# Compatibility and registry distribution
 
-Current source version: **0.4.0**. This is a prepared source release candidate,
-not a claim of Mooncakes publication, an attached GitHub release or a version tag.
+Release version: **0.4.0**. Registry publication, GitHub releases and Git tags
+are separate operations; publishing a module does not create a GitHub release.
 
 ## Contracts
 
-- The unreleased source adds logical checkpoint diffs and paired replay audits.
+- This release adds logical checkpoint diffs and paired replay audits.
   These are opt-in APIs/commands; checkpoint/session formats, strict conversion
   and the existing ordinal-only `stream-export` behavior remain unchanged.
 
@@ -66,6 +66,23 @@ reproducibility is not claimed. The CI package job uploads the verified zip,
 identified by the workflow's source commit. Native jobs also test an extracted
 archive and its consumer on all three OSes. A registry installation has not
 been tested until an actual registry publication exists.
+
+## Verify the registry artifact
+
+After publication, from the repository root run:
+
+```sh
+moon run checks/registry.mbtx
+```
+
+The check creates a standalone temporary module outside this workspace, resolves
+`vivid-oi/metricstitch@0.4.0` from the registry, checks the new feature files and
+generated interface against the reviewed source, then builds and runs the public
+consumer on Wasm, Wasm-GC and JavaScript. It has no `moon.work`, local dependency
+path or source override. It needs network access and Node.js for the JS run.
+An existing registry download cache may be used by Moon; this check does not
+claim to purge unrelated global caches. Temporary cleanup stays confined to the
+originally resolved unique directory.
 
 Publication is a separate operation: verify registry account/namespace and version
 availability, review `moon publish --dry-run` with the intended toolchain, then

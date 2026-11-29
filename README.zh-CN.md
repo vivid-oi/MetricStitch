@@ -22,18 +22,25 @@ moon run --target wasm cli -- export session-receipt.json session-otlp.json
 
 ## 接入自己的 MoonBit 模块
 
-当前源码版本为 **0.4.0**，不代表已发布至 Mooncakes。可先用 `moon.work`
-同时列入本库与自己的模块，在自己模块的 `moon.mod` 声明
-`"vivid-oi/metricstitch@0.4.0"`，`moon.pkg` 导入 `"vivid-oi/metricstitch"`。
-现成独立模块演示：
+在自己的 MoonBit 模块中添加注册表依赖：
+
+```sh
+moon add vivid-oi/metricstitch@0.4.0
+```
+
+在 `moon.pkg` 导入 `"vivid-oi/metricstitch"`。源码工作区仍可使用 `moon.work`
+同时列入本库与自己的模块。现成独立模块演示：
 
 ```sh
 moon -C integration run --target wasm consumer
 moon run checks/package.mbtx
+moon run checks/registry.mbtx
 ```
 
-第二条会打包、审查归档内容，在临时目录解包后运行测试并供独立模块使用，
-不会发布到注册表。外部依赖首次解析需要网络；Unix 环境需要 `unzip`，
+第二条会打包、审查归档内容，在临时目录解包后运行测试并供独立模块使用。
+第三条用于发布后验证，从注册表安装到无工作区覆盖的干净模块，检查关键源码
+并在 Wasm、Wasm-GC、JavaScript 实际运行。检查命令均不会发布新版本。
+外部依赖首次解析需要网络；Unix 环境需要 `unzip`，
 Windows 使用系统 `tar`。完整类型和方法见 [公开接口](pkg.generated.mbti)。
 
 ## 能力与边界

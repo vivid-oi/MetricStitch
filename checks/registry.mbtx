@@ -1,0 +1,44 @@
+----
+import {
+  "moonbitlang/async@0.22.5",
+  "moonbitlang/async@0.22.5/fs",
+  "moonbitlang/async@0.22.5/shell",
+  "moonbitlang/core/env",
+}
+----
+// Post-publication verification: no moon.work, local path or source override.
+async fn main {
+  let args = @env.args()
+  let moon = if args.length() > 1 { args[1] } else { "moon" }
+  let dir = @fs.tmpdir(prefix="metricstitch-registry-")
+  let resolved = @fs.realpath(dir[:])
+  defer {
+    if @fs.realpath(dir[:]) != resolved || !resolved.contains("metricstitch-registry-") {
+      fail("temporary directory changed; refusing recursive cleanup")
+    }
+    @fs.rmdir(dir[:],recursive=true)
+  }
+  for file in ["moon.mod","moon.pkg","main.mbt"] {
+    @fs.write_file((dir+"/"+file)[:],@fs.read_file(("integration/consumer/"+file)[:]))
+  }
+  @shell.Cmd(moon,["-C",dir,"update"]).run()
+  let tree = @shell.Cmd(moon,["-C",dir,"tree"]).output()
+  if tree.exit_code() != 0 {
+    fail("Cannot resolve the published registry dependency: " + tree.stderr())
+  }
+  if !tree.stdout().contains("vivid-oi/metricstitch@0.4.0") {
+    fail("registry consumer did not resolve vivid-oi/metricstitch@0.4.0: " + tree.stdout())
+  }
+  println(tree.stdout())
+  let installed = dir+"/.mooncakes/vivid-oi/metricstitch/"
+  for file in ["state_diff.mbt","replay_audit.mbt","pkg.generated.mbti"] {
+    if @fs.read_file((installed+file)[:]).text() != @fs.read_file(file[:]).text() {
+      fail("registry artifact differs from reviewed source: " + file)
+    }
+  }
+  for target in ["wasm","wasm-gc","js"] {
+    @shell.Cmd(moon,["-C",dir,"check","--target",target,"--deny-warn"]).run()
+    @shell.Cmd(moon,["-C",dir,"run","--target",target,"."]).run()
+  }
+  println("Registry 0.4.0 verified from a standalone module on Wasm, Wasm-GC and JavaScript")
+}

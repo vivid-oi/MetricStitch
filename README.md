@@ -5,11 +5,24 @@
 A portable, bounded delta-to-cumulative processing library for MoonBit.
 Its consumers are telemetry gateways and offline OTLP replay tools.
 
-Source version **0.4.0** adds [state reattachment](docs/state-handoff.md),
+Version **0.4.0** includes [state reattachment](docs/state-handoff.md),
 [exact histogram coarsening](docs/coarsening.md), [NDJSON replay](docs/streaming.md),
 [read-only gap diagnosis](docs/pending-diagnostics.md) and
-[adjacent OTLP envelope compaction](docs/compaction.md).
-It is a source release candidate, not a registry publication.
+[adjacent OTLP envelope compaction](docs/compaction.md),
+[checkpoint differences](docs/state-diff.md) and [paired replay audits](docs/replay-audit.md).
+
+## Install
+
+From your own MoonBit module, add the registry dependency:
+
+```sh
+moon add vivid-oi/metricstitch@0.4.0
+```
+
+Import `"vivid-oi/metricstitch"` in `moon.pkg`. The separate
+`integration/consumer` module demonstrates public API use; the post-publication
+check `moon run checks/registry.mbtx` resolves this exact registry version in a
+fresh standalone module and runs it on Wasm, Wasm-GC and JavaScript.
 
 The core accumulates nonnegative Int64 and finite Double deltas with explicit interval
 continuity, last-point retry detection, checked overflow and atomic batches.
